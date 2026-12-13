@@ -4,42 +4,92 @@
 #define ULLI unsigned long long int
 
 ULLI make_butt_head_doubler(ULLI *number);
-void butt_head_doubler(ULLI amount);
+ULLI butt_head_doubler_brute_force();
+ULLI butt_head_doubler_division();
+ULLI power_of_10(int n);
 
 int main(int argc, char* argv[]) {
 	// ULLI a = 76153219;
 	// ULLI result = make_butt_head_doubler(&a);
 	// printf("Result is: %llu", result);
 
-	butt_head_doubler(1);
+	ULLI bhd = butt_head_doubler_division();
+
+	printf("Found number: %llu\n", bhd);
 
 	return 0;
 }
 
-void butt_head_doubler(ULLI amount) {
-	ULLI found_numbers[amount];
+
+// Better method
+// 2*(a*10^x + b*10 + c) = c*10^x + a*10^(x-1) + b
+// 19a*10^(x-1) + 19b = c(10^x - 2) -> First step is to find right part that is divisible by 19
+// Let's say, x=17 (one of solutions)
+// a*10^16 + b = c*5263157894736842
+// Left side is basically the original number but last digit (c) removed
+// c * <this_number> should have x number of digits
+
+ULLI butt_head_doubler_division() {
+	int x = 2;
+
+	while (true) {
+		ULLI possible_bhd = power_of_10(x) - 2;
+		if (possible_bhd % 19 == 0) {
+
+			return possible_bhd / 19;
+		}
+		x++;
+	}
+}
+
+
+ULLI power_of_10(int n) {
+	ULLI result = 1;
+	for (int i = 1;i <= n;i++) {
+		result *= 10;
+	}
+	return result;
+}
+
+int number_of_digits(ULLI number) {
+	long long n;
+	int count = 0;
+	printf("Enter an integer: ");
+	scanf("%lld", &n);
+	 
+	// iterate at least once, then until n becomes 0
+	// remove last digit from n in each iteration
+	// increase count by 1 in each iteration
+	do {
+	n /= 10;
+	++count;
+	} while (n != 0);
+
+	printf("Number of digits: %d", count);
+	return count;
+}
+
+// Brute force method
+
+ULLI butt_head_doubler_brute_force() {
+	ULLI found_number;
 	int current_found_index = 0;
-	bool found_all = 0;
 	// ULLI current_number = 105263157894736842;
 	ULLI current_number = 1;
 
-	while (!found_all) {
+	while (true) {
 		ULLI butt_head = make_butt_head_doubler(&current_number);
 		
-		// printf("butt_head is: %llu\n", butt_head);
-
 		if (butt_head == current_number * 2) {
-			found_numbers[current_found_index] = current_number;
-			if (current_found_index == amount - 1) {
-				found_all = 1;
-			}
+			found_number = current_number;
+			break;
 		}
 		
 		current_found_index++;
 		current_number++;
 	}
 
-	printf("Found this one: %llu\n", found_numbers[0]);
+	return found_number;
 }
 
 ULLI make_butt_head_doubler(ULLI *number) {
