@@ -5,17 +5,20 @@
 
 ULLI make_butt_head_doubler(ULLI *number);
 ULLI butt_head_doubler_brute_force();
-ULLI butt_head_doubler_division();
+void butt_head_doubler_division();
 ULLI power_of_10(int n);
+int number_of_digits(ULLI number);
 
 int main(int argc, char* argv[]) {
 	// ULLI a = 76153219;
 	// ULLI result = make_butt_head_doubler(&a);
 	// printf("Result is: %llu", result);
 
-	ULLI bhd = butt_head_doubler_division();
+	// ULLI bhd = butt_head_doubler_division();
 
-	printf("Found number: %llu\n", bhd);
+	butt_head_doubler_division();
+
+	// printf("Found number: %llu\n", bhd);
 
 	return 0;
 }
@@ -29,14 +32,25 @@ int main(int argc, char* argv[]) {
 // Left side is basically the original number but last digit (c) removed
 // c * <this_number> should have x number of digits
 
-ULLI butt_head_doubler_division() {
+void butt_head_doubler_division() {
 	int x = 2;
 
 	while (true) {
-		ULLI possible_bhd = power_of_10(x) - 2;
-		if (possible_bhd % 19 == 0) {
+		ULLI c_factor = power_of_10(x) - 2;
+		// printf("power of 10 for %d\n", x);
+		// printf("%llu\n", c_factor);
 
-			return possible_bhd / 19;
+		if (c_factor % 19 == 0) {
+			// printf("We are here: %llu\n", c_factor/19);
+			// printf("We are here (c_factor): %llu\n", c_factor);
+			ULLI c_factor_divided = c_factor / 19;
+			for (int c = 1;c <= 9;c++) {
+				// printf("x is: %d\n", x);
+				// printf("c is: %d\n", c);
+				if (number_of_digits(c * c_factor_divided) == x) {
+					printf("Found this one: %llu\n", c * c_factor_divided * 10 + c);
+				}
+			}
 		}
 		x++;
 	}
@@ -52,20 +66,19 @@ ULLI power_of_10(int n) {
 }
 
 int number_of_digits(ULLI number) {
-	long long n;
 	int count = 0;
-	printf("Enter an integer: ");
-	scanf("%lld", &n);
 	 
+	// printf("checking number of digits for: %llu\n", number);
 	// iterate at least once, then until n becomes 0
 	// remove last digit from n in each iteration
 	// increase count by 1 in each iteration
 	do {
-	n /= 10;
+	number /= 10;
 	++count;
-	} while (n != 0);
+	} while (number != 0);
 
-	printf("Number of digits: %d", count);
+	// printf("finished checking number of digits, it is: %d\n", count);
+	// printf("Number of digits: %d\n", count);
 	return count;
 }
 
