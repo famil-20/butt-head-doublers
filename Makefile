@@ -1,6 +1,6 @@
 CC = gcc
 TARGET = main
-LIBS = -lm
+LIBS = -lm -lgmp
 
 default: $(TARGET).o
 all: default

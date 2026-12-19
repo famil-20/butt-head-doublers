@@ -1,13 +1,16 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <math.h>
+#include <gmp.h>
 #define ULLI unsigned long long int
 
 ULLI make_butt_head_doubler(ULLI *number);
 ULLI butt_head_doubler_brute_force();
+
 void butt_head_doubler_division();
-ULLI power_of_10(int n);
-int number_of_digits(ULLI number);
+void power_of_10(mpz_t result, int n);
+void number_of_digits(int* result, mpz_t number);
+void print_message_with_mpz(char* message, mpz_t number);
 
 int main(int argc, char* argv[]) {
 	// ULLI a = 76153219;
@@ -17,8 +20,6 @@ int main(int argc, char* argv[]) {
 	// ULLI bhd = butt_head_doubler_division();
 
 	butt_head_doubler_division();
-
-	// printf("Found number: %llu\n", bhd);
 
 	return 0;
 }
@@ -36,19 +37,34 @@ void butt_head_doubler_division() {
 	int x = 2;
 
 	while (true) {
-		ULLI c_factor = power_of_10(x) - 2;
-		// printf("power of 10 for %d\n", x);
-		// printf("%llu\n", c_factor);
+		mpz_t c_factor;
+		power_of_10(c_factor, x);
+		mpz_sub_ui(c_factor, c_factor, 2);
+		
+		mpz_t modulus;
+		mpz_mod_ui(modulus, c_factor, 19);
 
-		if (c_factor % 19 == 0) {
-			// printf("We are here: %llu\n", c_factor/19);
-			// printf("We are here (c_factor): %llu\n", c_factor);
-			ULLI c_factor_divided = c_factor / 19;
+		if (mpz_cmp_ui(modulus, 0) == 0) {
+			mpz_t c_factor_divided;
+			mpz_cdiv_q_ui(c_factor_divided, c_factor, 19);
+
 			for (int c = 1;c <= 9;c++) {
-				// printf("x is: %d\n", x);
-				// printf("c is: %d\n", c);
-				if (number_of_digits(c * c_factor_divided) == x) {
-					printf("Found this one: %llu\n", c * c_factor_divided * 10 + c);
+				mpz_t c_times_c_factor_divided;
+				mpz_mul_ui(c_times_c_factor_divided, c_factor_divided, c);
+
+				int number_of_digits_result;
+				number_of_digits(&number_of_digits_result, c_times_c_factor_divided);
+
+				if (number_of_digits_result == x) {
+					mpz_t found_number;
+					mpz_mul_ui(found_number, c_factor_divided, c);
+					mpz_mul_ui(found_number, found_number, 10);
+					mpz_add_ui(found_number, found_number, c);
+
+					char* found_number_str;
+					found_number_str = mpz_get_str(found_number_str, 10, found_number);
+
+					printf("Found this one: %s\n", found_number_str);
 				}
 			}
 		}
@@ -57,29 +73,33 @@ void butt_head_doubler_division() {
 }
 
 
-ULLI power_of_10(int n) {
-	ULLI result = 1;
+void power_of_10(mpz_t result, int n) {
+	mpz_set_ui(result, 1);
 	for (int i = 1;i <= n;i++) {
-		result *= 10;
+		mpz_mul_ui(result, result, 10);
 	}
-	return result;
 }
 
-int number_of_digits(ULLI number) {
-	int count = 0;
+void number_of_digits(int* result, mpz_t number) {
+	*result = 0;
+	mpz_t number_temp;
+	mpz_init_set(number_temp, number);
 	 
-	// printf("checking number of digits for: %llu\n", number);
 	// iterate at least once, then until n becomes 0
 	// remove last digit from n in each iteration
 	// increase count by 1 in each iteration
 	do {
-	number /= 10;
-	++count;
-	} while (number != 0);
+		mpz_div_ui(number_temp, number_temp, 10);
+		++*result;
+	} while (mpz_cmp_ui(number_temp, 0) != 0);
+}
 
-	// printf("finished checking number of digits, it is: %d\n", count);
-	// printf("Number of digits: %d\n", count);
-	return count;
+void print_message_with_mpz(char* message, mpz_t number) {
+	char* full_str;
+	full_str = mpz_get_str(NULL, 10, number);
+	printf("%s | ", message);
+	mpz_out_str(stdout, 10, number);
+	printf("\n");
 }
 
 // Brute force method
